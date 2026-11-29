@@ -235,7 +235,7 @@ Our objective is to evaluate the model beyond accuracy and understand how effect
 
 ##  Development Roadmap
 
-The project is planned to be developed within a compressed 4–5 day timeline.
+The project is planned to be developed within a compressed 4–5 week timeline.
 
 | Phase | Activities |
 |---|---|
