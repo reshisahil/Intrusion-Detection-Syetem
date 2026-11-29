@@ -15,3 +15,6 @@ data/raw/
 
 # VS Code settings
 .vscode/
+venv/
+__pycache__/
+*.pyc
