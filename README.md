@@ -16,6 +16,26 @@ The system analyses network traffic or security logs, identifies potentially mal
 
 **In simple words:** It works like a smart security guard for computer networks, continuously monitoring activities and alerting administrators whenever suspicious behaviour is detected.
 
+## Running the integrated pipeline
+
+Install the project dependencies, then place the raw CSV in `data/raw/` and run:
+
+```bash
+pip install -r requirements.txt
+
+python3 src/preprocessing.py --input data/raw/<dataset>.csv
+python3 src/feature_selection.py
+python3 ml/train_model.py --data data/processed/processed_data.csv --target Label
+```
+
+The preprocessing script can also be imported and called from Python:
+
+```python
+from src.preprocessing import clean_dataset
+
+clean_dataset("data/raw/<dataset>.csv", "data/processed/cleaned_data.csv")
+```
+
 ##  Project Objectives
 
 - Develop an intelligent Network Intrusion Detection System.

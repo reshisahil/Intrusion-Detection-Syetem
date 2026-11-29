@@ -25,7 +25,7 @@ from sklearn.preprocessing import OneHotEncoder
 
 # Project paths
 BASE_DIR = Path(__file__).resolve().parents[1]
-DATA_PATH = BASE_DIR / "data" / "processed" / "network_features.csv"
+DATA_PATH = BASE_DIR / "data" / "processed" / "processed_data.csv"
 ML_DIR = Path(__file__).resolve().parent
 MODEL_PATH = ML_DIR / "model.pkl"
 EVALUATION_DIR = ML_DIR / "evaluation"
@@ -36,6 +36,13 @@ def train_model(data_path, target_column):
     print("[+] Loading processed dataset...")
 
     df = pd.read_csv(data_path)
+
+    if target_column not in df.columns:
+        case_matches = {
+            column.lower(): column
+            for column in df.columns
+        }
+        target_column = case_matches.get(target_column.lower(), target_column)
 
     if target_column not in df.columns:
         raise ValueError(
@@ -206,7 +213,7 @@ if __name__ == "__main__":
 
     parser.add_argument(
         "--target",
-        default="label",
+        default="Label",
         help="Name of the target/label column"
     )
 

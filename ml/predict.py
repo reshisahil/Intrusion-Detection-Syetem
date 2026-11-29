@@ -10,19 +10,33 @@ ML_DIR = Path(__file__).resolve().parent
 MODEL_PATH = ML_DIR / "model.pkl"
 
 
-def predict_attacks(input_file):
+def predict_attacks(input_file, output_file=None, model_path=MODEL_PATH,
+                    required_feature_columns=None):
 
-    if not MODEL_PATH.exists():
+    model_path = Path(model_path)
+
+    if not model_path.exists():
         raise FileNotFoundError(
-            "Trained model not found. Run train_model.py first."
+            f"Trained model not found: {model_path}. "
+            "Run ml/train_model.py first; run_pipeline.py does not retrain."
         )
 
     print("[+] Loading trained IDS model...")
 
-    bundle = joblib.load(MODEL_PATH)
+    bundle = joblib.load(model_path)
 
     model = bundle["model"]
     feature_columns = bundle["feature_columns"]
+
+    if required_feature_columns is not None:
+        required_feature_columns = list(required_feature_columns)
+        if feature_columns != required_feature_columns:
+            raise ValueError(
+                "Model feature columns do not match "
+                "data/processed/feature_columns.txt.\n"
+                f"Model columns: {feature_columns}\n"
+                f"Required columns: {required_feature_columns}"
+            )
 
     print("[+] Loading new network data...")
 
@@ -53,9 +67,11 @@ def predict_attacks(input_file):
 
         results["confidence"] = probabilities.max(axis=1)
 
-    output_file = Path(input_file).with_name(
-        "prediction_results.csv"
-    )
+    if output_file is None:
+        output_file = Path(input_file).with_name("prediction_results.csv")
+    else:
+        output_file = Path(output_file)
+    output_file.parent.mkdir(parents=True, exist_ok=True)
 
     results.to_csv(output_file, index=False)
 
@@ -65,6 +81,7 @@ def predict_attacks(input_file):
         print(f"Record {index + 1}: {prediction}")
 
     print(f"\n[+] Results saved to: {output_file}")
+    return results
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 
+import argparse
 from pathlib import Path
+
 import pandas as pd
 import numpy as np
 
@@ -11,71 +13,81 @@ INPUT_PATH = (
     "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv"
 )
 
-OUTPUT_PATH = (
+DEFAULT_OUTPUT_PATH = (
     PROJECT_DIR / "data" / "processed" /
     "cleaned_data.csv"
 )
 
-print("=" * 50)
-print(" MEMBER 1 - DATA CLEANING")
-print("=" * 50)
 
-# Load original dataset
-df = pd.read_csv(INPUT_PATH, encoding="utf-8-sig",
-                 low_memory=False)
+def clean_dataset(input_path, output_path):
+    input_path = Path(input_path)
+    output_path = Path(output_path)
 
-df.columns = df.columns.str.strip()
+    if not input_path.exists():
+        raise FileNotFoundError(f"Dataset not found: {input_path}")
 
-original_rows = len(df)
+    print("=" * 50)
+    print(" MEMBER 1 - DATA CLEANING")
+    print("=" * 50)
 
-print("\nOriginal records:", original_rows)
+    df = pd.read_csv(input_path, encoding="utf-8-sig", low_memory=False)
+    df.columns = df.columns.str.strip()
 
-# Step 1: Remove duplicate records
-duplicates = df.duplicated().sum()
-df = df.drop_duplicates()
+    original_rows = len(df)
+    print("\nOriginal records:", original_rows)
 
-print("Duplicates removed:", duplicates)
+    duplicates = int(df.duplicated().sum())
+    df = df.drop_duplicates()
+    print("Duplicates removed:", duplicates)
 
-# Step 2: Replace infinite values
-numeric_columns = df.select_dtypes(include="number").columns
+    numeric_columns = df.select_dtypes(include="number").columns
+    infinite_count = int(np.isinf(df[numeric_columns]).sum().sum())
+    df[numeric_columns] = df[numeric_columns].replace(
+        [np.inf, -np.inf], np.nan
+    )
+    print("Infinite values replaced:", infinite_count)
 
-infinite_count = np.isinf(df[numeric_columns]).sum().sum()
+    missing_before = int(df.isnull().sum().sum())
+    print("Missing values before cleaning:", missing_before)
 
-df[numeric_columns] = df[numeric_columns].replace(
-    [np.inf, -np.inf], np.nan
-)
+    rows_before_dropna = len(df)
+    df = df.dropna()
+    rows_removed_by_missing = rows_before_dropna - len(df)
+    print("Rows removed due to missing values:", rows_removed_by_missing)
 
-print("Infinite values replaced:", infinite_count)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(output_path, index=False)
 
-# Step 3: Check missing values
-missing_before = df.isnull().sum().sum()
+    print("\nFINAL CLEANING REPORT")
+    print("-" * 40)
+    print("Original records:", original_rows)
+    print("Final records:", len(df))
+    print("Final columns:", len(df.columns))
+    print("Remaining missing values:", int(df.isnull().sum().sum()))
+    print("Remaining duplicates:", int(df.duplicated().sum()))
 
-print("Missing values before cleaning:", missing_before)
+    if "Label" in df.columns:
+        print("\nFinal traffic distribution:")
+        print(df["Label"].value_counts())
 
-# Step 4: Remove rows containing missing values
-df = df.dropna()
+    print("\nCleaned dataset saved successfully!")
+    print("Location:", output_path)
+    return df
 
-print("Rows removed due to missing values:",
-      original_rows - duplicates - len(df))
 
-# Step 5: Save cleaned dataset
-OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-
-df.to_csv(OUTPUT_PATH, index=False)
-
-# Final report
-print("\nFINAL CLEANING REPORT")
-print("-" * 40)
-
-print("Original records:", original_rows)
-print("Final records:", len(df))
-print("Final columns:", len(df.columns))
-print("Remaining missing values:", df.isnull().sum().sum())
-print("Remaining duplicates:", df.duplicated().sum())
-
-if "Label" in df.columns:
-    print("\nFinal traffic distribution:")
-    print(df["Label"].value_counts())
-
-print("\nCleaned dataset saved successfully!")
-print("Location:", OUTPUT_PATH)
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(
+        description="Clean the IDS network traffic dataset"
+    )
+    parser.add_argument(
+        "--input",
+        default=str(INPUT_PATH),
+        help="Path to the raw CSV dataset",
+    )
+    parser.add_argument(
+        "--output",
+        default=str(DEFAULT_OUTPUT_PATH),
+        help="Path for the cleaned CSV dataset",
+    )
+    args = parser.parse_args()
+    clean_dataset(args.input, args.output)

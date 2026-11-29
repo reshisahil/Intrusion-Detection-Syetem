@@ -18,8 +18,9 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-# ---- config: change this path to wherever the pipeline saves its output ----
-ALERTS_PATH = Path("data/processed/alerts.csv")
+# Resolve the alerts file relative to the project, not the launch directory.
+PROJECT_DIR = Path(__file__).resolve().parents[1]
+ALERTS_PATH = PROJECT_DIR / "data" / "processed" / "alerts.csv"
 
 EXPECTED_COLUMNS = [
     "timestamp",
