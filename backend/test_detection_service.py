@@ -3,11 +3,7 @@ from detection_service import analyze_record
 
 def test_detection_pipeline(test_db):
     sample_record = {
-        "unique_ports": 25,
-        "time_window_seconds": 10,
-        "connection_attempts": 80,
-        "failed_connections": 70,
-        "bytes_sent": 15000000
+        "Total Length of Fwd Packets": 15_000_000
     }
 
     result = analyze_record(sample_record, record_index=1)

@@ -39,3 +39,7 @@ backend/data/
 # Editor
 .vscode/
 .idea/
+
+# Generated outputs (can be recreated by running the pipeline)
+data/processed/alerts.csv
+data/processed/prediction_results.csv

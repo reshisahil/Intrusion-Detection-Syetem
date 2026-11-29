@@ -28,6 +28,18 @@ python3 src/feature_selection.py
 python3 ml/train_model.py --data data/processed/processed_data.csv --target Label
 ```
 
+Run the integrated pipeline with an existing processed CSV to skip cleaning and
+feature selection:
+
+```bash
+python3 run_pipeline.py --processed data/processed/processed_data.csv
+```
+
+When the default raw dataset is missing from `data/raw/`, the pipeline uses
+`data/processed/processed_data.csv` automatically. If that processed CSV
+contains a `Label` column, it is excluded from model features and included in
+the prediction results for comparison.
+
 The preprocessing script can also be imported and called from Python:
 
 ```python
